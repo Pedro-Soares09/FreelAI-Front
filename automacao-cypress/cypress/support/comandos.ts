@@ -15,9 +15,18 @@ Cypress.Commands.addQuery("campo", (rotulo: string) => {
   };
 });
 
+// Espera a tela terminar de carregar (hidratar): o React marca os elementos com __reactProps.
+// Antes disso a tela ignora cliques e perde teclas digitadas.
+Cypress.Commands.add("aguardarTela", () => {
+  cy.get("main input, main select, main textarea")
+    .first()
+    .should(($i) => expect(Object.keys($i[0]).some((k) => k.startsWith("__reactProps"))).to.eq(true));
+});
+
 // Login pela interface (usado no teste de login).
 Cypress.Commands.add("entrarPelaTela", (email: string, senha: string = SENHA_DEMO) => {
   cy.visit("/login");
+  cy.aguardarTela();
   cy.campo("E-mail").type(email);
   cy.campo("Senha").type(senha, { log: false });
   cy.contains("button", "Entrar").click();
@@ -40,6 +49,7 @@ declare global {
   namespace Cypress {
     interface Chainable {
       campo(rotulo: string): Chainable<JQuery<HTMLElement>>;
+      aguardarTela(): Chainable<void>;
       entrarPelaTela(email: string, senha?: string): Chainable<void>;
       entrarComo(email: string): Chainable<void>;
     }
@@ -50,6 +60,7 @@ declare global {
 Cypress.Commands.add("novaConta", () => {
   const email = `cy.${Date.now()}.${Math.floor(Math.random() * 1000)}@example.com`;
   cy.visit("/registro");
+  cy.aguardarTela();
   cy.campo("Nome completo").type("Pessoa de Teste");
   cy.campo("E-mail").type(email);
   cy.campo("Senha").type(SENHA_DEMO, { log: false });

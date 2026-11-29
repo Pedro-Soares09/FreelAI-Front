@@ -5,7 +5,7 @@ const API = Cypress.env("API_URL") ?? "http://localhost:8000";
 const CONTAS_PROFISSIONAIS = ["carlos", "bruna", "diego", "elisa", "ana"].map((n) => `${n}@example.com`);
 const emailPorUsuario: Record<number, string> = {};
 
-type Top3 = { vaga: { titulo: string }; profissionais: Array<{ usuario_id?: number | null }> };
+type Top3 = { vaga: { id: string; titulo: string }; profissionais: Array<{ id: string; usuario_id?: number | null }> };
 
 // Descobre o id de usuario de cada conta de demonstracao (chamar em um before).
 export function prepararContas() {
@@ -21,15 +21,27 @@ export function prepararContas() {
 }
 
 // Publica uma vaga como Maria e escolhe, no top 3, um profissional que tenha conta de demonstracao.
-export function publicarEEscolher(): Cypress.Chainable<{ titulo: string; email: string }> {
+// Digita e confere o valor; se a tela re-renderizar no meio e perder teclas, apaga e digita de novo.
+function digitarConfirmando(rotulo: string, valor: string, tentativas = 3): void {
+  cy.campo(rotulo).should("not.be.disabled").clear().type(valor);
+  cy.campo(rotulo)
+    .invoke("val")
+    .then((atual) => {
+      if (atual !== valor && tentativas > 1) digitarConfirmando(rotulo, valor, tentativas - 1);
+      else expect(atual).to.eq(valor);
+    });
+}
+
+export type Escolha = { titulo: string; email: string; vagaId: string; profissionalId: string };
+
+export function publicarEEscolher(): Cypress.Chainable<Escolha> {
   const titulo = `Troca de fiação ${Date.now()}`;
   cy.entrarComo("maria@example.com");
   // Espera as categorias carregarem: antes disso a tela ainda re-renderiza e perde teclas.
   cy.intercept("GET", "**/api/v1/categorias*").as("categorias");
   cy.visit("/criar-vaga");
   cy.wait("@categorias");
-  cy.campo("Título").should("not.be.disabled").type(titulo);
-  cy.campo("Título").should("have.value", titulo);
+  digitarConfirmando("Título", titulo);
   cy.campo("Categoria").select("Montagem de móveis");
   cy.campo("Descrição do serviço").type("Servico de teste automatizado, ambiente local.");
   cy.campo("Valor (R$)").type("150");
@@ -55,7 +67,12 @@ export function publicarEEscolher(): Cypress.Chainable<{ titulo: string; email: 
     cy.contains("section", titulo).find("article").eq(posicao).as("cartao");
     cy.get("@cartao").contains("button", "Escolher profissional").click();
     cy.get("@cartao").contains("button", "Aguardando resposta").should("be.disabled");
-    return cy.wrap({ titulo, email });
+    return cy.wrap({
+      titulo,
+      email,
+      vagaId: match!.vaga.id,
+      profissionalId: match!.profissionais[posicao].id,
+    });
   });
 }
 

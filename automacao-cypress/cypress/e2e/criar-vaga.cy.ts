@@ -2,6 +2,7 @@ import { amanhaAs9h } from "../support/dados";
 
 function preencherVaga() {
   cy.visit("/criar-vaga");
+  cy.aguardarTela();
   cy.campo("Título").type(`Troca de fiação ${Date.now()}`);
   cy.campo("Categoria").select("Elétrica");
   cy.campo("Descrição do serviço").type("Servico de teste automatizado, ambiente local.");

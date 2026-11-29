@@ -28,7 +28,7 @@ describe("Pagamento Pix", () => {
   it("TC0034 - Pix ainda nao existe antes da conclusao do servico (negativo)", () => {
     fecharAcordo().then((vagaId) => {
       cy.visit(`/pagamento/${vagaId}`);
-      cy.wait(1500);
+      cy.contains("A cobrança só pode ser aberta depois que o profissional aceita a vaga.").should("be.visible");
       cy.contains("Simular pagamento").should("not.exist");
     });
   });
