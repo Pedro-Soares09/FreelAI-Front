@@ -50,7 +50,7 @@ export const profissionalApi = {
     try {
       resposta = await fetchAutenticado(`/api/v1/profissionais/${usuarioId}/perfil`);
     } catch {
-      throw new ApiError(0, "rede", "Não foi possível conectar ao servidor.");
+      throw new ApiError(0, "rede", "Não foi possível conectar ao servidor. Se o site ficou parado, ele pode estar acordando: aguarde cerca de 1 minuto e tente de novo.");
     }
     if (!resposta.ok) {
       let corpo: unknown;

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError, mensagemDeErro } from "@/api/erro";
 import { AuthShell } from "@/components/conta/auth-shell";
+import { AvisoDemora } from "@/components/ui/aviso-demora";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { useSessao } from "@/lib/session";
+import { useAvisoDemora } from "@/lib/use-aviso-demora";
 
 const TEXTO_TIPO: Record<string, string> = {
   profissional: "Você está criando uma conta para trabalhar na FREELAI.",
@@ -29,6 +31,7 @@ function FormularioRegistro() {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroGeral, setErroGeral] = useState<string>();
   const [enviando, setEnviando] = useState(false);
+  const demorando = useAvisoDemora(enviando);
 
   function validar(): Record<string, string> {
     const e: Record<string, string> = {};
@@ -110,6 +113,7 @@ function FormularioRegistro() {
           {erroGeral}
         </p>
       )}
+      {enviando && demorando && <AvisoDemora />}
       <Button type="submit" size="lg" loading={enviando}>
         Criar conta
       </Button>

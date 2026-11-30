@@ -74,7 +74,7 @@ export async function chamar<T>(promessa: Promise<Resultado<T>>): Promise<T> {
   try {
     resultado = await promessa;
   } catch {
-    throw new ApiError(0, "rede", "Não foi possível conectar ao servidor.");
+    throw new ApiError(0, "rede", "Não foi possível conectar ao servidor. Se o site ficou parado, ele pode estar acordando: aguarde cerca de 1 minuto e tente de novo.");
   }
   if (resultado.error !== undefined || !resultado.response.ok) {
     throw erroDeResposta(resultado.response.status, resultado.error);

@@ -26,7 +26,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   try {
     res = await fetchAutenticado(path, options);
   } catch {
-    throw new ApiError(0, 'rede', 'Não foi possível conectar ao servidor.');
+    throw new ApiError(0, 'rede', 'Não foi possível conectar ao servidor. Se o site ficou parado, ele pode estar acordando: aguarde cerca de 1 minuto e tente de novo.');
   }
 
   if (!res.ok) {

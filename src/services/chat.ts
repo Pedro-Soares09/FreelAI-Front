@@ -44,7 +44,7 @@ async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetchAutenticado(caminho, init);
   } catch {
-    throw new ApiError(0, "rede", "Não foi possível conectar ao servidor.");
+    throw new ApiError(0, "rede", "Não foi possível conectar ao servidor. Se o site ficou parado, ele pode estar acordando: aguarde cerca de 1 minuto e tente de novo.");
   }
   if (!res.ok) {
     let corpo: unknown;
