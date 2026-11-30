@@ -26,22 +26,11 @@ Implementadas por Fábio Nascimento.
 - Telas e badges para aguardando, retido, liberado, parcial, estornado e expirado.
 - Redirecionamento ao painel quando o Pix expira.
 
-### Validação facial
-
-- Validação bloqueada sem conclusão confirmada.
-- Captura e envio simulados de selfie.
-- Resultado da validação facial.
-- Aviso de 48 horas para análise.
-- Aviso automático após 72 horas.
-- Prazo restante obtido do campo `prazo_em` da API.
-- Extrato da vaga após a validação, com lançamentos do profissional e da FREELAI.
-
 ## Rotas para teste
 
 - `/vagas` — painel do contratante ou oportunidades do profissional.
 - `/match` — tela dos 3 melhores profissionais.
-- `/pagamento/vaga-105` — exemplo de pagamento e validação.
-- `/pagamento/vaga-105?validar=1` — fluxo direto de validação facial.
+- `/pagamento/vaga-105` — exemplo de pagamento Pix, aberto sem login.
 - `/pagamento/vaga-106` — exemplo de Pix expirado.
 - `/chat/vaga-105` — exemplo de conversa da vaga.
 - `/vagas/vaga-105` — detalhes da vaga contratada.

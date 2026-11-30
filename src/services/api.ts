@@ -6,7 +6,6 @@ import {
   ItemPainelContratante,
   Notificacao,
   PagamentoPix,
-  ResultadoValidacaoFacial,
   Top3Contratacao,
   Vaga,
 } from '@/types';
@@ -226,15 +225,6 @@ export const freelaiApi = {
             })
           )
           .then(pagamentoParaPix),
-
-  validarLiberacaoFacial: (vagaId: string) =>
-    request<ResultadoValidacaoFacial>(
-      `/api/v1/vagas/${encodeURIComponent(vagaId)}/validacao-facial`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ selfie: 'captura_simulada' }),
-      }
-    ),
 
   listarVagasProximas: (params: {
     raio_km: number;

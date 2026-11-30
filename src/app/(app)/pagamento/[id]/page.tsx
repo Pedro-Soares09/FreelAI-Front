@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { freelaiApi, getAgreementStatus } from '@/services/api';
+import { useParams, useRouter } from 'next/navigation';
+import { freelaiApi } from '@/services/api';
 import { ComprovantesPanel } from '@/components/pagamento/comprovantes-panel';
 import { PagamentoPix, StatusPagamento } from '@/types';
 import { MODO_DEMO, USE_MOCKS } from '@/lib/modo';
@@ -22,31 +22,14 @@ const statusConfig: Record<
 
 export default function PaymentPage() {
   const params = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const vagaId = params.id;
-  const validar = searchParams.get('validar') === '1';
 
   const [pagamento, setPagamento] = useState<PagamentoPix | null>(null);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [segundos, setSegundos] = useState(15 * 60);
   const [modoDemo, setModoDemo] = useState(false);
-  const [validando, setValidando] = useState(false);
-  const [validacaoMensagem, setValidacaoMensagem] = useState<string | null>(null);
-  const [emAnalise, setEmAnalise] = useState(false);
-
-  useEffect(() => {
-    let ativo = true;
-    getAgreementStatus(vagaId)
-      .then((acordo) => {
-        if (ativo) setEmAnalise(acordo?.status === 'contested');
-      })
-      .catch(() => undefined);
-    return () => {
-      ativo = false;
-    };
-  }, [vagaId]);
 
   const carregar = useCallback(async () => {
     setLoading(true);
@@ -96,44 +79,6 @@ export default function PaymentPage() {
       setPagamento(await freelaiApi.simularPagamentoPix(vagaId));
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Erro ao simular pagamento.');
-    }
-  };
-
-  const validarFacial = async () => {
-    if (emAnalise) {
-      setValidacaoMensagem(
-        'Serviço em análise: a liberação fica bloqueada até a decisão da equipe FREELAÍ.'
-      );
-      return;
-    }
-    if (!pagamento?.conclusao_confirmada) {
-      setValidacaoMensagem(
-        'Sem conclusão confirmada, a validação facial não está liberada.'
-      );
-      return;
-    }
-    setValidando(true);
-    setValidacaoMensagem(null);
-    try {
-      const resultado = await freelaiApi.validarLiberacaoFacial(vagaId);
-      setValidacaoMensagem(resultado.mensagem);
-      setPagamento((prev) =>
-        prev
-          ? {
-              ...prev,
-              status: 'liberado',
-              liberacao_validada: true,
-              liberacao_prazo_em: resultado.prazo_em,
-              lancamentos: resultado.lancamentos,
-            }
-          : prev
-      );
-    } catch (e) {
-      setValidacaoMensagem(
-        e instanceof Error ? e.message : 'Falha na validação facial.'
-      );
-    } finally {
-      setValidando(false);
     }
   };
 
@@ -320,59 +265,6 @@ export default function PaymentPage() {
               </div>
             </dl>
           </section>
-
-          {(validar || pagamento.status === 'retido') && (
-            <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5">
-              <h2 className="font-bold text-fg">Validação facial</h2>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                A selfie valida a conclusão e libera o valor. Não é o pagamento.
-                Prazo de revisão: 48h. Após 72h, a plataforma aplica a decisão automática.
-              </p>
-
-              {emAnalise && (
-                <p className="mt-4 rounded-lg bg-amber-500/10 p-2.5 text-xs text-warning">
-                  Em análise: a contestação do serviço bloqueia a liberação até a decisão da equipe FREELAÍ.
-                </p>
-              )}
-
-              {!pagamento.conclusao_confirmada || emAnalise ? (
-                <button
-                  type="button"
-                  disabled
-                  className="mt-4 w-full rounded-xl bg-surface-2 py-2.5 text-xs font-bold text-muted"
-                >
-                  {emAnalise ? 'Liberação em análise' : 'Validação bloqueada'}
-                </button>
-              ) : !pagamento.liberacao_validada ? (
-                <div className="mt-4 space-y-3">
-                  <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-borda bg-bg text-4xl">
-                    ◉
-                  </div>
-                  <button
-                    type="button"
-                    disabled={validando}
-                    onClick={validarFacial}
-                    className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 disabled:opacity-50"
-                  >
-                    {validando ? 'Enviando selfie...' : 'Capturar e validar selfie'}
-                  </button>
-                </div>
-              ) : null}
-
-              {pagamento.liberacao_prazo_em && (
-                <p className="mt-3 rounded-lg bg-bg p-2.5 text-xs text-fg">
-                  Prazo restante informado pela API:{' '}
-                  {new Date(pagamento.liberacao_prazo_em).toLocaleString('pt-BR')}
-                </p>
-              )}
-
-              {validacaoMensagem && (
-                <p className="mt-3 rounded-lg bg-emerald-500/10 p-2.5 text-xs text-success">
-                  {validacaoMensagem}
-                </p>
-              )}
-            </section>
-          )}
 
           {pagamento.lancamentos.length > 0 && (
             <section className="rounded-2xl border border-borda bg-surface p-5">

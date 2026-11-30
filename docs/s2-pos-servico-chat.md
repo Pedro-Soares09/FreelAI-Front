@@ -5,7 +5,7 @@ Responsável: Hugo (front). Documento atualizado em 25/11/2026 para refletir a `
 ## 1. Resumo
 
 - Os trechos novos deste PR (estado da vaga no cabeçalho do chat, prazos na linha do tempo, observação e anexos na confirmação, bloqueio da liberação em análise) funcionam no modo mock e não quebram o modo real.
-- No modo real, a conclusão confirmada pelo contratante leva direto à tela de pagamento (`/pagamento/[id]`). O Pix é cobrado depois da conclusão; a validação facial do fluxo antigo só aparece com o valor retido.
+- No modo real, a conclusão confirmada pelo contratante leva direto à tela de pagamento (`/pagamento/[id]`). O Pix é cobrado depois da conclusão e liberado ao profissional quando o pagamento é confirmado; a tela de pagamento não tem mais validação facial.
 - Observação e nomes de anexos da confirmação só são guardados no mock: `POST /api/v1/vagas/{id}/conclusao` não recebe corpo.
 
 ## 2. O que o back já tem hoje
@@ -54,5 +54,5 @@ A contestação de 24 h (`CONTEST_WINDOW_HOURS`) é uma regra do front no mock e
 ## 6. Verificação
 
 - `npx tsc --noEmit` e `npm run lint` sem erros novos; o lint mantém os 4 avisos antigos da `develop`.
-- Teste manual com a API real: contratante confirma a conclusão no chat e cai em `/pagamento/[id]` com o Pix aguardando; o card de validação facial não aparece antes do pagamento.
+- Teste manual com a API real: contratante confirma a conclusão no chat e cai em `/pagamento/[id]` com o Pix aguardando.
 - Teste manual com mock: confirmar com observação e anexo, ver os três prazos na linha do tempo e, ao contestar, ver "Em análise" e a liberação bloqueada.

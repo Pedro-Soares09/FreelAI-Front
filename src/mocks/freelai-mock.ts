@@ -7,7 +7,6 @@ import {
   Notificacao,
   PagamentoPix,
   ProfissionalRecomendado,
-  ResultadoValidacaoFacial,
   Top3Contratacao,
   Vaga,
 } from '@/types';
@@ -535,46 +534,6 @@ export async function mockRouter<T>(
     }
     pagamento.status = 'retido';
     return { ...pagamento } as unknown as T;
-  }
-
-  const facialMatch = pathname.match(
-    /^\/api\/v1\/vagas\/([^/]+)\/validacao-facial$/
-  );
-  if (facialMatch && method === 'POST') {
-    const vaga = mockVagas.find((v) => v.id === facialMatch[1]);
-    if (!vaga) throw new Error('Vaga não encontrada.');
-    if (!vaga.conclusao_confirmada_em) {
-      throw new Error(
-        'A validação facial só pode ser iniciada após a conclusão ser confirmada.'
-      );
-    }
-
-    const pagamento = criarPagamento(vaga);
-    pagamento.status = 'liberado';
-    pagamento.liberacao_validada = true;
-    pagamento.liberacao_prazo_em = emHoras(48);
-    pagamento.lancamentos = [
-      {
-        tipo: 'profissional',
-        descricao: 'Crédito líquido ao profissional',
-        valor: pagamento.liquido,
-      },
-      {
-        tipo: 'freelai',
-        descricao: 'Taxa da plataforma',
-        valor: pagamento.taxa,
-      },
-    ];
-
-    const resultado: ResultadoValidacaoFacial = {
-      vaga_id: vaga.id,
-      validado: true,
-      prazo_em: pagamento.liberacao_prazo_em,
-      mensagem: 'Validação facial concluída. Liberação do valor iniciada.',
-      lancamentos: pagamento.lancamentos,
-    };
-    vaga.status = 'concluida';
-    return resultado as unknown as T;
   }
 
   if (pathname === '/api/v1/contratante/top3' && method === 'GET') {

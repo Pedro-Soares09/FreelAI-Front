@@ -153,14 +153,6 @@ export interface PagamentoPix {
   liberacao_prazo_em?: string | null;
 }
 
-export interface ResultadoValidacaoFacial {
-  vaga_id: string;
-  validado: boolean;
-  prazo_em: string;
-  mensagem: string;
-  lancamentos: LancamentoPagamento[];
-}
-
 export interface BloqueioAgenda {
   id: string;
   inicio: string;

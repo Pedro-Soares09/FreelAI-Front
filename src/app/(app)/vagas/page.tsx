@@ -243,7 +243,7 @@ function PainelContratante() {
                           )}
                           {proxima_acao === 'validar' && (
                             <Link
-                              href={`/pagamento/${vaga.id}?validar=1`}
+                              href={`/pagamento/${vaga.id}`}
                               className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-zinc-950"
                             >
                               Validar conclusão

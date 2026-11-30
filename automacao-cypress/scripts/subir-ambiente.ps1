@@ -36,8 +36,11 @@ $env:NEXT_PUBLIC_API_URL = "http://localhost:8000"
 $env:NEXT_PUBLIC_APP_URL = "http://localhost:3300"
 Push-Location $Front
 if (Test-Path ".next") { Remove-Item -Recurse -Force ".next" }
-npm run build
+# O npm escreve avisos (npm notice) em stderr; no PowerShell isso viraria erro, entao so o codigo de saida vale.
+$ErrorActionPreference = "Continue"
+npm run build 2>&1 | Out-Host
 $codigoBuild = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
 Pop-Location
 if ($codigoBuild -ne 0) { throw "O build do front falhou (codigo $codigoBuild). Rode npm install no front e tente de novo." }
 Start-Process -FilePath "npm.cmd" -WorkingDirectory $Front -ArgumentList "start","--","-p","3300" `
