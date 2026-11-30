@@ -2,6 +2,22 @@
 
 Interface web do FreelAI, marketplace de serviços pontuais em Recife. Next.js (App Router), React, TypeScript estrito e Tailwind CSS.
 
+## Demonstração publicada
+
+- Aplicação: https://freel-ai-front.vercel.app
+- API: https://freelai-api.onrender.com (documentação interativa em `/docs`, verificação de saúde em `/health`)
+
+A API roda no plano gratuito do Render e dorme depois de alguns minutos sem uso. Se a primeira ação (por exemplo o login) demorar ou falhar, aguarde cerca de 1 minuto e tente de novo.
+
+Contas de demonstração (dados fictícios, senha `senha-segura-123`):
+
+| Perfil | E-mail |
+|---|---|
+| Contratante | `maria@example.com` |
+| Profissional | `ana@example.com` |
+
+Uma conta nova criada pelo cadastro fica pendente até a aprovação da administração, então o caminho mais rápido para ver a jornada é entrar com as contas acima. O pagamento é simulado e os dados são fictícios. O roteiro completo da demonstração está em `docs/roteiro-da-demonstracao.md` do repositório do Back-end.
+
 ## Funcionalidades implementadas
 
 Implementadas por Fábio Nascimento.
